@@ -1,0 +1,6 @@
+data/
+work/
+*.rar
+*.zip
+puska.md
+__pycache__/
