@@ -1,0 +1,216 @@
+{
+ "modellek": {
+  "baseline_el_textura": {
+   "val": {
+    "accuracy": 0.9127,
+    "precision": 0.9391,
+    "recall": 0.8853,
+    "f1": 0.9114,
+    "roc_auc": 0.9768,
+    "pr_auc": 0.9695
+   },
+   "labor": {
+    "accuracy": 0.9646,
+    "precision": 0.9928,
+    "recall": 0.9358,
+    "f1": 0.9635,
+    "roc_auc": 0.9976,
+    "pr_auc": 0.9977
+   },
+   "valos": {
+    "accuracy": 0.8318,
+    "precision": 0.8406,
+    "recall": 0.8093,
+    "f1": 0.8246,
+    "roc_auc": 0.9094,
+    "pr_auc": 0.9204
+   }
+  },
+  "cnn_adam": {
+   "tanithato_param": 389410,
+   "val": {
+    "accuracy": 0.8613,
+    "precision": 0.9398,
+    "recall": 0.7763,
+    "f1": 0.8503,
+    "roc_auc": 0.9577,
+    "pr_auc": 0.9518
+   },
+   "labor": {
+    "accuracy": 0.9529,
+    "precision": 1.0,
+    "recall": 0.9054,
+    "f1": 0.9504,
+    "roc_auc": 0.9981,
+    "pr_auc": 0.9983
+   },
+   "valos": {
+    "accuracy": 0.7432,
+    "precision": 0.7833,
+    "recall": 0.6558,
+    "f1": 0.7139,
+    "roc_auc": 0.8522,
+    "pr_auc": 0.8469
+   }
+  },
+  "mnv3_frozen": {
+   "tanithato_param": 592898,
+   "val": {
+    "accuracy": 0.967,
+    "precision": 0.9639,
+    "recall": 0.9713,
+    "f1": 0.9676,
+    "roc_auc": 0.9944,
+    "pr_auc": 0.995
+   },
+   "labor": {
+    "accuracy": 0.9933,
+    "precision": 0.9867,
+    "recall": 1.0,
+    "f1": 0.9933,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+   },
+   "valos": {
+    "accuracy": 0.925,
+    "precision": 0.9099,
+    "recall": 0.9395,
+    "f1": 0.9245,
+    "roc_auc": 0.9865,
+    "pr_auc": 0.9875
+   }
+  },
+  "resnet18_frozen": {
+   "tanithato_param": 1026,
+   "val": {
+    "accuracy": 0.6363,
+    "precision": 0.5824,
+    "recall": 1.0,
+    "f1": 0.7361,
+    "roc_auc": 0.9805,
+    "pr_auc": 0.9744
+   },
+   "labor": {
+    "accuracy": 0.6785,
+    "precision": 0.6078,
+    "recall": 1.0,
+    "f1": 0.7561,
+    "roc_auc": 0.999,
+    "pr_auc": 0.9991
+   },
+   "valos": {
+    "accuracy": 0.5318,
+    "precision": 0.5107,
+    "recall": 0.9953,
+    "f1": 0.6751,
+    "roc_auc": 0.9338,
+    "pr_auc": 0.9295
+   }
+  },
+  "mnv3_finetune": {
+   "tanithato_param": 1519906,
+   "val": {
+    "accuracy": 0.9767,
+    "precision": 0.9716,
+    "recall": 0.9828,
+    "f1": 0.9772,
+    "roc_auc": 0.9937,
+    "pr_auc": 0.9934
+   },
+   "labor": {
+    "accuracy": 0.9966,
+    "precision": 0.9933,
+    "recall": 1.0,
+    "f1": 0.9966,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+   },
+   "valos": {
+    "accuracy": 0.9455,
+    "precision": 0.9401,
+    "recall": 0.9488,
+    "f1": 0.9444,
+    "roc_auc": 0.9897,
+    "pr_auc": 0.99
+   }
+  },
+  "mnv3_finetune_laboronly": {
+   "tanithato_param": 1519906,
+   "val": {
+    "accuracy": 0.9949,
+    "precision": 0.9899,
+    "recall": 1.0,
+    "f1": 0.9949,
+    "roc_auc": 0.9999,
+    "pr_auc": 0.9999
+   },
+   "labor": {
+    "accuracy": 0.9983,
+    "precision": 0.9966,
+    "recall": 1.0,
+    "f1": 0.9983,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+   },
+   "valos": {
+    "accuracy": 0.9091,
+    "precision": 0.9353,
+    "recall": 0.8744,
+    "f1": 0.9038,
+    "roc_auc": 0.9617,
+    "pr_auc": 0.9639
+   }
+  }
+ },
+ "legjobb": "mnv3_finetune",
+ "kuszob_validacion": 0.478,
+ "legjobb_kuszobbel": {
+  "labor": {
+   "accuracy": 0.9966,
+   "precision": 0.9933,
+   "recall": 1.0,
+   "f1": 0.9966,
+   "roc_auc": 1.0,
+   "pr_auc": 1.0
+  },
+  "valos": {
+   "accuracy": 0.9455,
+   "precision": 0.9401,
+   "recall": 0.9488,
+   "f1": 0.9444,
+   "roc_auc": 0.9897,
+   "pr_auc": 0.99
+  }
+ },
+ "hibaelemzes": {
+  "recall_repedes_aranya_szerint": {
+   "1-2%": {
+    "mean": 0.774,
+    "count": 31
+   },
+   "2-4%": {
+    "mean": 0.963,
+    "count": 54
+   },
+   "4-8%": {
+    "mean": 0.981,
+    "count": 52
+   },
+   "8% felett": {
+    "mean": 0.987,
+    "count": 78
+   }
+  },
+  "pontossag_fenyesseg_szerint": {
+   "(0, 80]": 1.0,
+   "(120, 160]": 0.935,
+   "(160, 255]": 0.962,
+   "(80, 120]": 0.937
+  },
+  "hamis_riasztas_db": 13,
+  "kihagyott_repedes_db": 11,
+  "bizonyossag_helyes": 0.864,
+  "bizonyossag_hibas": 0.66
+ },
+ "lokalizacio_repedespixel_lefedettseg": 1.0
+}

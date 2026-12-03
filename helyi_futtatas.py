@@ -205,15 +205,12 @@ def build(arch, mode, dr=0.3):
             for p in last.parameters(): p.requires_grad = True
     return m, tgt
 
-EXP = {
-    "cnn_adam":        dict(arch="cnn", mode="full", opt="adam", lr=1e-3, ep=8, aug=True),
-    "cnn_sgd":         dict(arch="cnn", mode="full", opt="sgd", lr=1e-2, ep=8, aug=True),
-    "cnn_noaug":       dict(arch="cnn", mode="full", opt="adam", lr=1e-3, ep=8, aug=False),
-    "mnv3_frozen":     dict(arch="mnv3", mode="frozen", opt="adam", lr=1e-3, ep=6, aug=True),
-    "resnet18_frozen": dict(arch="resnet18", mode="frozen", opt="adam", lr=1e-3, ep=6, aug=True),
-    "resnet18_partial":dict(arch="resnet18", mode="partial", opt="adam", lr=3e-4, ep=6, aug=True),
-    "mnv3_finetune":   dict(arch="mnv3", mode="full", opt="adam", lr=3e-4, ep=6, aug=True),
-    "mnv3_finetune_laboronly": dict(arch="mnv3", mode="full", opt="adam", lr=3e-4, ep=6, aug=True, domains=["labor"]),
+EXP = {  # gyors valtozat: idokorlat miatt kevesebb kiserlet es epoch
+    "cnn_adam":        dict(arch="cnn", mode="full", opt="adam", lr=1e-3, ep=2, aug=True),
+    "mnv3_frozen":     dict(arch="mnv3", mode="frozen", opt="adam", lr=1e-3, ep=3, aug=True),
+    "resnet18_frozen": dict(arch="resnet18", mode="frozen", opt="adam", lr=1e-3, ep=2, aug=True),
+    "mnv3_finetune":   dict(arch="mnv3", mode="full", opt="adam", lr=3e-4, ep=4, aug=True),
+    "mnv3_finetune_laboronly": dict(arch="mnv3", mode="full", opt="adam", lr=3e-4, ep=3, aug=True, domains=["labor"]),
 }
 COMMON = dict(bs=64, wd=1e-4, dr=0.3, patience=3, ls=0.05)
 
@@ -407,7 +404,7 @@ R["lokalizacio_repedespixel_lefedettseg"] = round(float(np.nanmean(IOU)), 3)
 feats = []; hk = tgt.register_forward_hook(lambda mm, i, o: feats.append(o.mean((2, 3)).detach().cpu().numpy()))
 both = pd.concat([TEST["labor"][0].sample(400, random_state=0), t.sample(min(400, len(t)), random_state=0)])
 predict(m, loader(both, TF_EV)); hk.remove()
-emb = TSNE(2, random_state=SEED).fit_transform(np.concatenate(feats))
+emb = TSNE(2, random_state=SEED, max_iter=500).fit_transform(np.concatenate(feats))
 fig, ax = plt.subplots(figsize=(7, 6))
 for dom, mk in (("labor", "o"), ("valos", "x")):
     for c, col in enumerate(["#2a9d8f", "#e76f51"]):

@@ -1,0 +1,15 @@
+{
+ "osszes": 7000,
+ "serult": 0,
+ "pontos_duplikacio": 44,
+ "egyszinu_kep": 0,
+ "felosztas": {
+  "labor/test": 594,
+  "labor/train": 2769,
+  "labor/val": 594,
+  "valos/test": 440,
+  "valos/train": 2122,
+  "valos/val": 437
+ },
+ "szivargas_ellenorzes_valos": "rendben"
+}

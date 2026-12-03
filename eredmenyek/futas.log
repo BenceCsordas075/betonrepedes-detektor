@@ -1,0 +1,86 @@
+eszköz: cpu 
+labor: repedés 21058 ép 4000
+DeepCrack mappák: ['test_img', 'test_lab', 'train_img', 'train_lab'] | kép-maszk párok: 527
+valós foltok: {'ep': 3027, 'repedes': 2876}
+domain  label  
+labor   ep         2000
+        repedes    2000
+valos   ep         1500
+        repedes    1500
+dtype: int64
+{'osszes': 7000, 'serult': 0, 'pontos_duplikacio': 44, 'egyszinu_kep': 0}
+label           ep  repedes
+domain split               
+labor  test    298      296
+       train  1391     1378
+       val     299      295
+valos  test    225      215
+       train  1066     1056
+       val     209      228
+baseline: {'val': {'accuracy': 0.9127, 'precision': 0.9391, 'recall': 0.8853, 'f1': 0.9114, 'roc_auc': 0.9768, 'pr_auc': 0.9695}, 'labor': {'accuracy': 0.9646, 'precision': 0.9928, 'recall': 0.9358, 'f1': 0.9635, 'roc_auc': 0.9976, 'pr_auc': 0.9977}, 'valos': {'accuracy': 0.8318, 'precision': 0.8406, 'recall': 0.8093, 'f1': 0.8246, 'roc_auc': 0.9094, 'pr_auc': 0.9204}}
+
+=== cnn_adam: 4891 tanító kép, 389410 tanítható paraméter
+{'epoch': 1, 'train_loss': 0.5571657793516032, 'train_acc': 0.7470864853813126, 'val_loss': 0.48610231280326843, 'val_acc': 0.8215, 'val_f1': 0.7956, 'sec': 123.8}
+{'epoch': 2, 'train_loss': 0.44984068391123716, 'train_acc': 0.8403189531793089, 'val_loss': 0.3080625534057617, 'val_acc': 0.8613, 'val_f1': 0.8503, 'sec': 135.1}
+cnn_adam {'tanithato_param': 389410, 'val': {'accuracy': 0.8613, 'precision': 0.9398, 'recall': 0.7763, 'f1': 0.8503, 'roc_auc': 0.9577, 'pr_auc': 0.9518}, 'labor': {'accuracy': 0.9529, 'precision': 1.0, 'recall': 0.9054, 'f1': 0.9504, 'roc_auc': 0.9981, 'pr_auc': 0.9983}, 'valos': {'accuracy': 0.7432, 'precision': 0.7833, 'recall': 0.6558, 'f1': 0.7139, 'roc_auc': 0.8522, 'pr_auc': 0.8469}}
+
+=== mnv3_frozen: 4891 tanító kép, 592898 tanítható paraméter
+{'epoch': 1, 'train_loss': 0.3088192634727784, 'train_acc': 0.9079942751993457, 'val_loss': 0.12313063442707062, 'val_acc': 0.9651, 'val_f1': 0.9656, 'sec': 33.1}
+{'epoch': 2, 'train_loss': 0.2584432649042094, 'train_acc': 0.9353915354733183, 'val_loss': 0.11166756600141525, 'val_acc': 0.9661, 'val_f1': 0.9666, 'sec': 28.2}
+{'epoch': 3, 'train_loss': 0.2656119628397143, 'train_acc': 0.9298711919852791, 'val_loss': 0.12733331322669983, 'val_acc': 0.967, 'val_f1': 0.9676, 'sec': 32.1}
+mnv3_frozen {'tanithato_param': 592898, 'val': {'accuracy': 0.967, 'precision': 0.9639, 'recall': 0.9713, 'f1': 0.9676, 'roc_auc': 0.9944, 'pr_auc': 0.995}, 'labor': {'accuracy': 0.9933, 'precision': 0.9867, 'recall': 1.0, 'f1': 0.9933, 'roc_auc': 1.0, 'pr_auc': 1.0}, 'valos': {'accuracy': 0.925, 'precision': 0.9099, 'recall': 0.9395, 'f1': 0.9245, 'roc_auc': 0.9865, 'pr_auc': 0.9875}}
+
+=== resnet18_frozen: 4891 tanító kép, 1026 tanítható paraméter
+{'epoch': 1, 'train_loss': 0.49901799430780874, 'train_acc': 0.776528317317522, 'val_loss': 0.5902957916259766, 'val_acc': 0.5218, 'val_f1': 0.6797, 'sec': 90.6}
+{'epoch': 2, 'train_loss': 0.39576891753795906, 'train_acc': 0.8529952974851769, 'val_loss': 0.5116176009178162, 'val_acc': 0.6363, 'val_f1': 0.7361, 'sec': 87.9}
+resnet18_frozen {'tanithato_param': 1026, 'val': {'accuracy': 0.6363, 'precision': 0.5824, 'recall': 1.0, 'f1': 0.7361, 'roc_auc': 0.9805, 'pr_auc': 0.9744}, 'labor': {'accuracy': 0.6785, 'precision': 0.6078, 'recall': 1.0, 'f1': 0.7561, 'roc_auc': 0.999, 'pr_auc': 0.9991}, 'valos': {'accuracy': 0.5318, 'precision': 0.5107, 'recall': 0.9953, 'f1': 0.6751, 'roc_auc': 0.9338, 'pr_auc': 0.9295}}
+
+=== mnv3_finetune: 4891 tanító kép, 1519906 tanítható paraméter
+{'epoch': 1, 'train_loss': 0.3443607652060607, 'train_acc': 0.8799836434267021, 'val_loss': 0.1725727766752243, 'val_acc': 0.969, 'val_f1': 0.9693, 'sec': 71.0}
+{'epoch': 2, 'train_loss': 0.25530236031448056, 'train_acc': 0.9394806787977918, 'val_loss': 0.14938749372959137, 'val_acc': 0.9767, 'val_f1': 0.9772, 'sec': 71.4}
+{'epoch': 3, 'train_loss': 0.24963319625768698, 'train_acc': 0.9372316499693314, 'val_loss': 0.11279289424419403, 'val_acc': 0.9748, 'val_f1': 0.9752, 'sec': 78.7}
+{'epoch': 4, 'train_loss': 0.24082600394961928, 'train_acc': 0.9413207932938049, 'val_loss': 0.11047901958227158, 'val_acc': 0.9719, 'val_f1': 0.9724, 'sec': 71.5}
+mnv3_finetune {'tanithato_param': 1519906, 'val': {'accuracy': 0.9767, 'precision': 0.9716, 'recall': 0.9828, 'f1': 0.9772, 'roc_auc': 0.9937, 'pr_auc': 0.9934}, 'labor': {'accuracy': 0.9966, 'precision': 0.9933, 'recall': 1.0, 'f1': 0.9966, 'roc_auc': 1.0, 'pr_auc': 1.0}, 'valos': {'accuracy': 0.9455, 'precision': 0.9401, 'recall': 0.9488, 'f1': 0.9444, 'roc_auc': 0.9897, 'pr_auc': 0.99}}
+
+=== mnv3_finetune_laboronly: 2769 tanító kép, 1519906 tanítható paraméter
+{'epoch': 1, 'train_loss': 0.24494709274686172, 'train_acc': 0.939689418562658, 'val_loss': 0.08027660101652145, 'val_acc': 0.9916, 'val_f1': 0.9916, 'sec': 37.2}
+{'epoch': 2, 'train_loss': 0.15112111118241053, 'train_acc': 0.9906103286384976, 'val_loss': 0.0719512328505516, 'val_acc': 0.9899, 'val_f1': 0.9899, 'sec': 35.8}
+{'epoch': 3, 'train_loss': 0.1454432631021116, 'train_acc': 0.9902491874322861, 'val_loss': 0.06592985987663269, 'val_acc': 0.9949, 'val_f1': 0.9949, 'sec': 34.8}
+mnv3_finetune_laboronly {'tanithato_param': 1519906, 'val': {'accuracy': 0.9949, 'precision': 0.9899, 'recall': 1.0, 'f1': 0.9949, 'roc_auc': 0.9999, 'pr_auc': 0.9999}, 'labor': {'accuracy': 0.9983, 'precision': 0.9966, 'recall': 1.0, 'f1': 0.9983, 'roc_auc': 1.0, 'pr_auc': 1.0}, 'valos': {'accuracy': 0.9091, 'precision': 0.9353, 'recall': 0.8744, 'f1': 0.9038, 'roc_auc': 0.9617, 'pr_auc': 0.9639}}
+legjobb (validációs F1): mnv3_finetune
+{
+ "recall_repedes_aranya_szerint": {
+  "1-2%": {
+   "mean": 0.774,
+   "count": 31
+  },
+  "2-4%": {
+   "mean": 0.963,
+   "count": 54
+  },
+  "4-8%": {
+   "mean": 0.981,
+   "count": 52
+  },
+  "8% felett": {
+   "mean": 0.987,
+   "count": 78
+  }
+ },
+ "pontossag_fenyesseg_szerint": {
+  "(0, 80]": 1.0,
+  "(120, 160]": 0.935,
+  "(160, 255]": 0.962,
+  "(80, 120]": 0.937
+ },
+ "hamis_riasztas_db": 13,
+ "kihagyott_repedes_db": 11,
+ "bizonyossag_helyes": 0.864,
+ "bizonyossag_hibas": 0.66
+}
+KESZ mnv3_finetune
+Traceback (most recent call last):
+  File "C:\Users\Hp\Desktop\cbworks\egyetem\betonrepedes\zaro.py", line 311, in <module>
+    t = s.shapes.add_table(len(rows) + 1, 8, Inches(.4), Inches(1.5), Inches(12.5), Inches(.38) * (len(rows) + 1)).table
+        ^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'shapes'

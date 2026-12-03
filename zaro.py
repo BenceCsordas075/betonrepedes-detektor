@@ -56,6 +56,12 @@ if "mnv3_frozen" in M and "mnv3_finetune" in M:
 if "baseline_el_textura" in M:
     facts.append(f"A klasszikus él- és textúrajellemzős baseline a laboron {pct(g('baseline_el_textura', 'labor', 'accuracy'))}, "
                  f"valós képeken {pct(g('baseline_el_textura', 'valos', 'accuracy'))} pontos.")
+if "resnet18_frozen" in M:
+    facts.append(f"A befagyasztott ResNet18 gyenge lett (val F1 {num(M['resnet18_frozen']['val']['f1'])}): "
+                 "a feje egyetlen lineáris réteg (1026 paraméter), és csak 2 epochot kapott, ez underfitting.")
+if "cnn_adam" in M and "baseline_el_textura" in M:
+    facts.append("A saját CNN 2 epoch alatt még a klasszikus baseline-t sem érte utol: nulláról tanulni sok idő, "
+                 "az előtanított modellek viszont azonnal jók. Ez a transfer learning lényege.")
 rec = H.get("recall_repedes_aranya_szerint", {})
 rec_txt = ", ".join(f"{k}: {pct(v['mean'])} ({v['count']} db)" for k, v in rec.items())
 
@@ -153,10 +159,9 @@ kiegyensúlyoztam.
 | Név | Leírás |
 | --- | --- |
 | `baseline_el_textura` | kézzel tervezett jellemzők (Sobel élerősség, sötét pixelek aránya, fényesség, kontraszt) + logisztikus regresszió |
-| `cnn_adam`, `cnn_sgd`, `cnn_noaug` | saját CNN: 4 blokk (3x3 konvolúció, batch norm, ReLU, max pooling), global average pooling, dropout, lineáris fej; Adam, SGD, augmentation nélkül |
+| `cnn_adam` | saját CNN: 4 blokk (3x3 konvolúció, batch norm, ReLU, max pooling), global average pooling, dropout, lineáris fej |
 | `mnv3_frozen` | MobileNetV3-Small (ImageNet), csak a fej tanul (feature extraction) |
 | `resnet18_frozen` | ResNet18, csak a fej tanul |
-| `resnet18_partial` | ResNet18, az utolsó blokk is tanul |
 | `mnv3_finetune` | MobileNetV3-Small, teljes finomhangolás |
 | `mnv3_finetune_laboronly` | ugyanaz csak laborképeken: mennyit ad a valós adat? |
 
@@ -168,7 +173,7 @@ kiegyensúlyoztam.
 | Optimizer | AdamW (weight decay 1e-4), illetve SGD (momentum 0,9) |
 | Learning rate | 1e-3 (saját CNN, fej), 1e-2 (SGD), 3e-4 (finomhangolás), koszinuszos ütemezés |
 | Batch size | 64 |
-| Epoch | 8 (saját CNN), 6 (előtanított), early stopping 3 epoch türelemmel a val F1-en |
+| Epoch | időkorlát miatt 2-4 (saját CNN 2, befagyasztott 2-3, finomhangolás 4), early stopping a val F1-en |
 | Aktiváció | ReLU, Hardswish (MobileNetV3), softmax a kimeneten |
 | Inicializálás | He (Kaiming) a saját CNN-ben, ImageNet súlyok az előtanítottakban |
 | Regularizáció | dropout 0,3, weight decay, augmentation, label smoothing, early stopping |
@@ -228,6 +233,7 @@ Tanulási görbék: `eredmenyek/figures/04_learning_curves.png`.
   tolni, és a bizonytalan eseteket ember nézze át.
 - Torzítás: a képek két helyről (egy török egyetem épületei, kínai utak) származnak,
   más anyagokon (tégla, vakolat, csempe) nem teszteltem.
+- A DeepCrack képei részben internetről gyűjtött stockfotók, vízjellel: a valós teszt sem teljesen „terepi” adat.
 - Adatvédelem: helyszíni fotókon emberek, rendszámok lehetnek, ezeket nem tároljuk.
 
 **Továbbfejlesztés:** szegmentáló háló (U-Net) a pixelpontos kijelöléshez, saját magyar
@@ -275,6 +281,7 @@ def slide(title, bullets=(), img=None, notes=""):
             s.shapes.add_picture(str(FIG / img), Inches(left + (bw - bh * w / h) / 2), Inches(top), height=Inches(bh))
     if notes:
         s.notes_slide.notes_text_frame.text = notes
+    return s
 
 
 slide("Betonrepedés-detektor", ["Mély tanulás projektfeladat", "Csordás Bence",
@@ -300,9 +307,9 @@ slide("4. Train / validation / test", ["70 / 15 / 15 százalék",
       "Modell és küszöb kiválasztása csak a validáción",
       *[f"  {k}: {v}" for k, v in D["felosztas"].items()]])
 slide("5. Vizsgált modellek", ["Baseline: Sobel élek és textúra + logisztikus regresszió",
-      "Saját CNN (4 blokk): Adam, SGD, augmentation nélkül",
+      "Saját CNN (4 blokk), nulláról tanítva",
       "MobileNetV3-Small: feature extraction és teljes finomhangolás",
-      "ResNet18: feature extraction és utolsó blokk finomhangolása",
+      "ResNet18: feature extraction",
       "Ablation: MobileNetV3 csak laborképeken"])
 slide("6. Tanítás és hiperparaméterek", ["AdamW, lr 1e-3 / 3e-4, koszinuszos ütemezés, batch 64",
       "Label smoothing 0,05, dropout 0,3, weight decay 1e-4",
