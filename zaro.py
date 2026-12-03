@@ -286,10 +286,10 @@ def _base(title):
     return s
 
 
-def slide(title, bullets=(), img=None, notes=""):
+def slide(title, bullets=(), img=None, notes="", wide=False):
     s = _base(title)
     if bullets:
-        tf = s.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(5.5) if img else Inches(12.0), Inches(5.3)).text_frame
+        tf = s.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(4.1 if wide else 5.5) if img else Inches(12.0), Inches(5.3)).text_frame
         tf.word_wrap = True
         for i, b in enumerate(bullets):
             q = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
@@ -297,12 +297,12 @@ def slide(title, bullets=(), img=None, notes=""):
             m = q.add_run(); m.text = ("      " if sub else "") + ("·  " if sub else "■  ")
             m.font.color.rgb, m.font.size, m.font.name = ACC, Pt(12 if not sub else 16), FONT
             r = q.add_run(); r.text = b.strip()
-            r.font.size, r.font.name = Pt(15 if sub else 18), FONT
+            r.font.size, r.font.name = Pt((13 if sub else 15) if wide else (15 if sub else 18)), FONT
             r.font.color.rgb = GREY if sub else WHITE
             q.space_after = Pt(10)
     if img and (FIG / img).exists():
         w, h = Image.open(FIG / img).size
-        bw, bh, left, top = (6.5, 5.3, 6.4, 1.55) if bullets else (12.0, 5.3, 0.65, 1.55)
+        bw, bh, left, top = ((8.0, 5.4, 4.9, 1.5) if wide else (6.5, 5.3, 6.4, 1.55)) if bullets else (12.0, 5.3, 0.65, 1.55)
         if w / h > bw / bh:
             pw, ph = bw, bw * h / w
         else:
@@ -342,7 +342,7 @@ slide("2. Dataset és adatgyűjtés", ["Labor: Özgenel (2018), 40 000 kép, CC 
       "Saját címkézés: a fotókat 128 px-es foltokra vágtam, a maszk alapján címkéztem",
       "  repedés: legalább 1% repedéspixel",
       "  ép: egyetlen repedéspixel sincs",
-      "  a köztes, bizonytalan foltok kimaradtak"], img="01_mintakepek.png")
+      "  a köztes, bizonytalan foltok kimaradtak"], img="01_mintakepek.png", wide=True)
 slide("3. Adattisztítás és előfeldolgozás", [f"Sérült fájl: {D['serult']}, pontos duplikáció: {D['pontos_duplikacio']}",
       f"Egyszínű kép kiszűrve: {D['egyszinu_kep']}",
       "Átméretezés, ImageNet normalizálás",
@@ -362,7 +362,7 @@ slide("5. Vizsgált modellek", ["Baseline: Sobel élek és textúra + logisztiku
 slide("6. Tanítás és hiperparaméterek", ["AdamW, lr 1e-3 / 3e-4, koszinuszos ütemezés, batch 64",
       "Label smoothing 0,05, dropout 0,3, weight decay 1e-4",
       "Early stopping a validációs F1-en",
-      "CPU-n, időkorláttal: 2-4 epoch"], img="04_learning_curves.png")
+      "CPU-n, időkorláttal: 2-4 epoch"], img="04_learning_curves.png", wide=True)
 
 s = _base("7. Eredmények")
 hdr = ["Modell", "Param.", "Val F1", "Labor acc", "Labor F1", "Valós acc", "Valós F1", "Valós AUC"]
@@ -382,7 +382,7 @@ _txt(s, 0.6, 6.35, 12, 0.6, facts[0] if facts else "", 15, GREY)
 slide("ROC és precision-recall görbe", [f"Döntési küszöb a validáción: {num(THR)}",
       f"Labor: F1 {num(b_lab['f1'])}, recall {num(b_lab['recall'])}",
       f"Valós: F1 {num(b_val['f1'])}, recall {num(b_val['recall'])}",
-      "A valós képeken is 0,99 körüli ROC AUC"], img="05_roc_pr.png")
+      "A valós képeken is 0,99 körüli ROC AUC"], img="05_roc_pr.png", wide=True)
 slide("Mit tanultunk a kísérletekből?", facts)
 slide("8. Hibaelemzés", [f"Hamis riasztás: {H.get('hamis_riasztas_db', '-')}, kihagyott repedés: {H.get('kihagyott_repedes_db', '-')}",
       "Megtalált repedések aránya vastagság szerint:",
