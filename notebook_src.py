@@ -31,7 +31,10 @@ set_seed()
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 print("eszköz:", DEV, torch.cuda.get_device_name(0) if DEV == "cuda" else "")
 W = Path("/content/work"); RAW = W / "raw"; PATCH = W / "patches"
-OUT = Path("/content/eredmenyek"); FIG = OUT / "figures"; MOD = OUT / "models"; LOG = OUT / "logs"
+# Az eredmények egyenesen a Google Drive-ra kerülnek, így a Colab lekapcsolása után is megmaradnak
+from google.colab import drive
+drive.mount("/content/drive")
+OUT = Path("/content/drive/MyDrive/betonrepedes_eredmenyek"); FIG = OUT / "figures"; MOD = OUT / "models"; LOG = OUT / "logs"
 for p in (RAW, PATCH, FIG, MOD, LOG): p.mkdir(parents=True, exist_ok=True)
 CLASSES = ["ep", "repedes"]; CLASSES_HU = ["ép", "repedés"]
 IMG = 160; N_LAB_PER_CLASS = 5000   # a 20000-20000 képből ennyit használunk osztályonként
@@ -425,9 +428,9 @@ open(OUT / "summary.md", "w").write("\n".join([
     "## Hibaelemzés", "```json", json.dumps(R["hibaelemzes"], ensure_ascii=False, indent=1), "```"]))
 for f in MOD.glob("*.pt"):
     if f.stem != BEST: f.unlink()   # csak a legjobb modell kerül a zipbe
-shutil.make_archive("/content/eredmenyek", "zip", OUT)
+shutil.make_archive("/content/drive/MyDrive/betonrepedes_eredmenyek", "zip", OUT)
 try:
-    from google.colab import files; files.download("/content/eredmenyek.zip")
+    from google.colab import files; files.download("/content/drive/MyDrive/betonrepedes_eredmenyek.zip")
 except Exception as e:
     print("letöltés kézzel: bal oldali Fájlok panel, eredmenyek.zip", e)
 
