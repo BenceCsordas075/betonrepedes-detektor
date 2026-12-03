@@ -4,3 +4,5 @@ work/
 *.zip
 puska.md
 __pycache__/
+eredmenyek/models/*.pt
+!eredmenyek/models/mnv3_finetune.pt
