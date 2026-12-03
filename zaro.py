@@ -251,41 +251,87 @@ az eredményeket átnéztem és értelmeztem. A kód minden részét értem és 
 # --- PowerPoint ---
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
-DARK, ACC = RGBColor(0x22, 0x26, 0x2B), RGBColor(0xC7, 0x7D, 0x2E)
+BG, PANEL = RGBColor(0x1C, 0x1F, 0x22), RGBColor(0x2A, 0x2E, 0x32)
+WHITE, GREY, ACC = RGBColor(0xF2, 0xF0, 0xEC), RGBColor(0xB9, 0xBD, 0xC1), RGBColor(0xF0, 0x8A, 0x24)
+FONT = "Segoe UI"
+SLIDES = []
+
+
+def _txt(s, x, y, w, h, text, size, color, bold=False, align=None):
+    tf = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)).text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run(); r.text = text
+    r.font.size, r.font.bold, r.font.color.rgb, r.font.name = Pt(size), bold, color, FONT
+    if align is not None:
+        p.alignment = align
+    return tf
+
+
+def _rect(s, x, y, w, h, color):
+    sh = s.shapes.add_shape(1, Inches(x), Inches(y), Inches(w), Inches(h))
+    sh.fill.solid(); sh.fill.fore_color.rgb = color; sh.line.fill.background()
+    return sh
+
+
+def _base(title):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    s.background.fill.solid(); s.background.fill.fore_color.rgb = BG
+    _rect(s, 0, 0, 0.18, 7.5, ACC)
+    if title:
+        _txt(s, 0.6, 0.35, 11.5, 0.9, title, 30, WHITE, bold=True)
+        _rect(s, 0.62, 1.18, 0.9, 0.06, ACC)
+    _txt(s, 0.6, 7.0, 8, 0.35, "Betonrepedés-detektor   |   Csordás Bence", 10, GREY)
+    SLIDES.append(s)
+    return s
 
 
 def slide(title, bullets=(), img=None, notes=""):
-    s = prs.slides.add_slide(prs.slide_layouts[6])
-    p = s.shapes.add_textbox(Inches(.5), Inches(.3), Inches(12.3), Inches(.9)).text_frame.paragraphs[0]
-    p.text, p.font.size, p.font.bold, p.font.color.rgb = title, Pt(32), True, DARK
-    bar = s.shapes.add_shape(1, Inches(.5), Inches(1.15), Inches(1.2), Inches(.08))
-    bar.fill.solid(); bar.fill.fore_color.rgb = ACC; bar.line.fill.background()
+    s = _base(title)
     if bullets:
-        tf = s.shapes.add_textbox(Inches(.5), Inches(1.5), Inches(5.6) if img else Inches(12.3), Inches(5.6)).text_frame
+        tf = s.shapes.add_textbox(Inches(0.6), Inches(1.55), Inches(5.5) if img else Inches(12.0), Inches(5.3)).text_frame
         tf.word_wrap = True
         for i, b in enumerate(bullets):
             q = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-            q.text = ("    " if b.startswith("  ") else "• ") + b.strip()
-            q.font.size = Pt(16 if b.startswith("  ") else 18); q.space_after = Pt(8)
+            sub = b.startswith("  ")
+            m = q.add_run(); m.text = ("      " if sub else "") + ("·  " if sub else "■  ")
+            m.font.color.rgb, m.font.size, m.font.name = ACC, Pt(12 if not sub else 16), FONT
+            r = q.add_run(); r.text = b.strip()
+            r.font.size, r.font.name = Pt(15 if sub else 18), FONT
+            r.font.color.rgb = GREY if sub else WHITE
+            q.space_after = Pt(10)
     if img and (FIG / img).exists():
         w, h = Image.open(FIG / img).size
-        if bullets:
-            bw, bh = 6.7, 5.6
-            left, top = 6.3, 1.5
-        else:
-            bw, bh = 12.3, 5.7
-            left, top = .5, 1.5
+        bw, bh, left, top = (6.5, 5.3, 6.4, 1.55) if bullets else (12.0, 5.3, 0.65, 1.55)
         if w / h > bw / bh:
-            s.shapes.add_picture(str(FIG / img), Inches(left), Inches(top), width=Inches(bw))
+            pw, ph = bw, bw * h / w
         else:
-            s.shapes.add_picture(str(FIG / img), Inches(left + (bw - bh * w / h) / 2), Inches(top), height=Inches(bh))
+            pw, ph = bh * w / h, bh
+        x, y = left + (bw - pw) / 2, top + (bh - ph) / 2
+        _rect(s, x - 0.08, y - 0.08, pw + 0.16, ph + 0.16, WHITE)
+        s.shapes.add_picture(str(FIG / img), Inches(x), Inches(y), width=Inches(pw), height=Inches(ph))
     if notes:
         s.notes_slide.notes_text_frame.text = notes
     return s
 
 
-slide("Betonrepedés-detektor", ["Mély tanulás projektfeladat", "Csordás Bence",
-      f"Legjobb modell: {BEST}, valós helyszíni képeken F1 {num(b_val['f1'])}, ROC AUC {num(b_val['roc_auc'])}"])
+def kpi(s, x, value, label):
+    _rect(s, x, 4.55, 3.7, 1.75, PANEL)
+    _rect(s, x, 4.55, 0.08, 1.75, ACC)
+    _txt(s, x + 0.3, 4.65, 3.3, 0.9, value, 40, ACC, bold=True)
+    _txt(s, x + 0.3, 5.55, 3.3, 0.7, label, 13, GREY)
+
+
+# címdia
+s = _base(None)
+_txt(s, 0.8, 1.2, 11, 0.5, "MÉLY TANULÁS PROJEKTFELADAT", 14, ACC, bold=True)
+_txt(s, 0.8, 1.75, 11.5, 1.4, "Betonrepedés-detektor", 60, WHITE, bold=True)
+_txt(s, 0.8, 3.05, 11.5, 0.9, "Repedések felismerése és kijelölése: laborképekről valós helyszínre", 20, GREY)
+kpi(s, 0.8, pct(b_val["accuracy"]), "pontosság valós helyszíni képeken")
+kpi(s, 4.8, num(b_val["recall"]), "recall: ennyi repedést talál meg")
+kpi(s, 8.8, num(b_val["roc_auc"]), "ROC AUC a valós teszten")
+_txt(s, 0.8, 6.45, 11, 0.4, f"Csordás Bence   |   legjobb modell: {BEST}", 13, GREY)
+
 slide("1. Probléma és motiváció", ["Bemenet: betonfelület fotója, kimenet: repedés vagy ép, és a repedés helye",
       "Hidak, épületek, burkolatok felmérése ma szemmel történik",
       "Bináris képklasszifikáció + lokalizáció hőtérképpel",
@@ -294,42 +340,50 @@ slide("1. Probléma és motiváció", ["Bemenet: betonfelület fotója, kimenet:
 slide("2. Dataset és adatgyűjtés", ["Labor: Özgenel (2018), 40 000 kép, CC BY 4.0",
       "Valós: DeepCrack, 527 helyszíni fotó kézi repedésmaszkkal",
       "Saját címkézés: a fotókat 128 px-es foltokra vágtam, a maszk alapján címkéztem",
-      "  repedés: legalább 1% repedéspixel; ép: egy sincs; a köztes foltok kimaradtak"], img="01_mintakepek.png")
+      "  repedés: legalább 1% repedéspixel",
+      "  ép: egyetlen repedéspixel sincs",
+      "  a köztes, bizonytalan foltok kimaradtak"], img="01_mintakepek.png")
 slide("3. Adattisztítás és előfeldolgozás", [f"Sérült fájl: {D['serult']}, pontos duplikáció: {D['pontos_duplikacio']}",
       f"Egyszínű kép kiszűrve: {D['egyszinu_kep']}",
       "Átméretezés, ImageNet normalizálás",
-      "Augmentation: kivágás, tükrözés, 90 fokos forgatás, fényerő és kontraszt",
-      "A valós repedések nagyon vékonyak: a foltok többségén 1-4% a repedés"], img="03_repedes_arany.png")
+      "Augmentation: kivágás, tükrözés, 90 fokos forgatás, fényerő, kontraszt",
+      "A valós repedések vékonyak: a foltok többségén 1-4% a repedés"], img="03_repedes_arany.png")
 slide("A két forrás eltérő fényviszonyai", img="02_fenyesseg_kontraszt.png")
 slide("4. Train / validation / test", ["70 / 15 / 15 százalék",
       "Valós képek: csoportos felosztás forrásfotó szerint, nincs szivárgás",
       "Labor: rétegzett véletlen; a forrásfotó nem ismert, ezért ez a teszt optimista",
       "Modell és küszöb kiválasztása csak a validáción",
-      *[f"  {k}: {v}" for k, v in D["felosztas"].items()]])
+      *[f"  {k}: {v} kép" for k, v in D["felosztas"].items()]])
 slide("5. Vizsgált modellek", ["Baseline: Sobel élek és textúra + logisztikus regresszió",
       "Saját CNN (4 blokk), nulláról tanítva",
       "MobileNetV3-Small: feature extraction és teljes finomhangolás",
       "ResNet18: feature extraction",
-      "Ablation: MobileNetV3 csak laborképeken"])
+      "Ablation: MobileNetV3 csak laborképeken tanítva"])
 slide("6. Tanítás és hiperparaméterek", ["AdamW, lr 1e-3 / 3e-4, koszinuszos ütemezés, batch 64",
       "Label smoothing 0,05, dropout 0,3, weight decay 1e-4",
-      "Early stopping 3 epoch türelemmel a validációs F1-en",
-      *facts[1:3]], img="04_learning_curves.png")
-s = slide("7. Eredmények")
-t = s.shapes.add_table(len(rows) + 1, 8, Inches(.4), Inches(1.5), Inches(12.5), Inches(.38) * (len(rows) + 1)).table
-for j, hd in enumerate(["Modell", "Param.", "Val F1", "Labor acc", "Labor F1", "Valós acc", "Valós F1", "Valós AUC"]):
-    t.cell(0, j).text = hd
-for i, r in enumerate(rows):
-    for j, v in enumerate(r):
-        t.cell(i + 1, j).text = v
-for row in t.rows:
-    for c in row.cells:
+      "Early stopping a validációs F1-en",
+      "CPU-n, időkorláttal: 2-4 epoch"], img="04_learning_curves.png")
+
+s = _base("7. Eredmények")
+hdr = ["Modell", "Param.", "Val F1", "Labor acc", "Labor F1", "Valós acc", "Valós F1", "Valós AUC"]
+t = s.shapes.add_table(len(rows) + 1, 8, Inches(0.6), Inches(1.55), Inches(12.1), Inches(0.45) * (len(rows) + 1)).table
+for i in range(len(rows) + 1):
+    for j in range(8):
+        c = t.cell(i, j)
+        c.text = hdr[j] if i == 0 else rows[i - 1][j]
+        best = i > 0 and rows[i - 1][0] == BEST
+        c.fill.solid(); c.fill.fore_color.rgb = ACC if i == 0 else (RGBColor(0x4A, 0x3A, 0x28) if best else (PANEL if i % 2 else BG))
         for p in c.text_frame.paragraphs:
-            p.font.size = Pt(13)
+            for r in p.runs:
+                r.font.size, r.font.name, r.font.bold = Pt(14), FONT, i == 0 or best
+                r.font.color.rgb = BG if i == 0 else WHITE
+_txt(s, 0.6, 6.35, 12, 0.6, facts[0] if facts else "", 15, GREY)
+
 slide("ROC és precision-recall görbe", [f"Döntési küszöb a validáción: {num(THR)}",
       f"Labor: F1 {num(b_lab['f1'])}, recall {num(b_lab['recall'])}",
       f"Valós: F1 {num(b_val['f1'])}, recall {num(b_val['recall'])}",
-      *facts[:1]], img="05_roc_pr.png")
+      "A valós képeken is 0,99 körüli ROC AUC"], img="05_roc_pr.png")
+slide("Mit tanultunk a kísérletekből?", facts)
 slide("8. Hibaelemzés", [f"Hamis riasztás: {H.get('hamis_riasztas_db', '-')}, kihagyott repedés: {H.get('kihagyott_repedes_db', '-')}",
       "Megtalált repedések aránya vastagság szerint:",
       *[f"  {k}: {pct(v['mean'])}" for k, v in rec.items()],
@@ -337,7 +391,7 @@ slide("8. Hibaelemzés", [f"Hamis riasztás: {H.get('hamis_riasztas_db', '-')}, 
       img="07_tevedesek.png")
 slide("Confusion matrix", img="06_confusion.png")
 slide("Grad-CAM: hova néz a modell", img="08_gradcam.png")
-slide("Repedés kijelölése teljes fotón", [f"Csúszó ablak, 32 px lépés",
+slide("Repedés kijelölése teljes fotón", ["Csúszó ablak, 32 px lépés",
       f"A kézi maszk repedéspixeleinek {pct(LOK) if LOK is not None else '-'}-a gyanús területre esik",
       "A modell csak igen-nem címkét kapott, mégis megtalálja a repedés helyét"], img="09_lokalizacio.png")
 slide("t-SNE: a modell belső jellemzői", img="10_tsne.png")
@@ -347,9 +401,11 @@ slide("9. Demó: működő alkalmazás", ["Gradio webes felület a Colab noteboo
 slide("10. Korlátok és továbbfejlesztés", ["Labor teszt optimista (forrásfotó nem ismert)",
       "Nem mondja meg, veszélyes-e a repedés, szakértőt nem helyettesít",
       "Kihagyott repedés veszélyes: a küszöböt a recall felé kell tolni",
-      "Két helyszín adatai: más anyagon (tégla, vakolat) nem teszteltem",
+      "Két helyszín adatai, részben vízjeles stockfotók",
       "Tovább: U-Net szegmentáció, saját magyar fotók, telefonos alkalmazás"])
 slide("MI-eszközök használata", ["Claude (Anthropic) segített a kódban és a dokumentációban",
       "A témát és az adatforrásokat én választottam, mindent lefuttattam és átnéztem"])
+for k, s in enumerate(SLIDES[1:], start=2):
+    _txt(s, 11.6, 7.0, 1.2, 0.35, f"{k:02d} / {len(SLIDES):02d}", 10, GREY)
 prs.save(ROOT / "eloadas.pptx")
 print("kesz: README.md, eloadas.pptx")
